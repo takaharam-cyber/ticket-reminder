@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="チケット予約" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>チケット予約リマインダー</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ========== ヘッダー ========== -->
+  <header class="app-header">
+    <h1>チケット予約リマインダー</h1>
+  </header>
+
+  <!-- ========== 対象日・購入状態バナー ========== -->
+  <section class="status-banner" id="statusBanner">
+    <div class="target-date-label">今週の予約対象日</div>
+    <div class="target-date-value" id="targetDateDisplay">--月--日（木）</div>
+    <div class="purchase-status" id="purchaseStatusBadge">未購入</div>
+
+    <div class="action-buttons">
+      <button class="btn btn-primary" id="btnMarkPurchased">今週分を購入済みにする</button>
+      <button class="btn btn-secondary" id="btnMarkUnpurchased">未購入に戻す</button>
+    </div>
+
+    <!-- ショートカット連携パネル（購入済みのときだけ表示） -->
+    <div class="shortcut-panel" id="shortcutPanel">
+      <div class="shortcut-panel-title">📱 通知を止めるには</div>
+      <p class="shortcut-panel-desc">
+        ショートカットアプリに購入済みを伝えることで、今週の毎日通知が止まります。
+      </p>
+      <a class="btn btn-shortcut" id="btnShortcut" href="#">
+        ショートカットに記録して通知を止める
+      </a>
+      <p class="shortcut-panel-hint">
+        ※ 初回は「購入済みを記録」ショートカットの設定が必要です（README参照）
+      </p>
+    </div>
+  </section>
+
+  <!-- ========== タブナビゲーション ========== -->
+  <nav class="tab-nav">
+    <button class="tab-btn active" data-tab="home">ホーム</button>
+    <button class="tab-btn" data-tab="settings">設定</button>
+  </nav>
+
+  <!-- ========== ホームタブ ========== -->
+  <main class="tab-content active" id="tab-home">
+
+    <!-- 新幹線カード -->
+    <section class="card" id="shinkansenCard">
+      <div class="card-header">
+        <span class="card-icon">🚄</span>
+        <h2 class="card-title">新幹線</h2>
+        <span class="card-status-badge" id="shinkansenBadge">未購入</span>
+      </div>
+
+      <!-- 往路 -->
+      <div class="route-block">
+        <div class="route-label">往路</div>
+        <div class="route-info" id="shinkansen-outbound-info">
+          <span id="disp-sk-out-from">豊橋</span>
+          <span class="route-arrow">→</span>
+          <span id="disp-sk-out-to">名古屋</span>
+        </div>
+        <div class="route-meta">
+          <span id="disp-sk-out-time">時間帯: 指定なし</span>
+        </div>
+      </div>
+
+      <!-- 復路 -->
+      <div class="route-block">
+        <div class="route-label">復路</div>
+        <div class="route-info" id="shinkansen-return-info">
+          <span id="disp-sk-ret-from">名古屋</span>
+          <span class="route-arrow">→</span>
+          <span id="disp-sk-ret-to">豊橋</span>
+        </div>
+        <div class="route-meta">
+          <span id="disp-sk-ret-time">時間帯: 指定なし</span>
+        </div>
+      </div>
+
+      <div class="card-meta-row">
+        <span class="meta-tag" id="disp-sk-seat">自由席</span>
+        <span class="meta-tag" id="disp-sk-passengers">1名</span>
+      </div>
+
+      <div class="memo-display" id="disp-sk-memo"></div>
+
+      <div class="card-actions">
+        <button class="btn btn-reserve" id="btnShinkansenReserve" onclick="openReservationPage('shinkansen')">
+          🔗 新幹線の予約ページを開く
+        </button>
+      </div>
+    </section>
+
+    <!-- 近鉄特急カード -->
+    <section class="card" id="kintetsuCard">
+      <div class="card-header">
+        <span class="card-icon">🚃</span>
+        <h2 class="card-title">近鉄特急</h2>
+        <span class="card-status-badge" id="kintetsuBadge">未購入</span>
+      </div>
+
+      <div class="route-block">
+        <div class="route-label">区間</div>
+        <div class="route-info">
+          <span id="disp-kt-from">桑名</span>
+          <span class="route-arrow">→</span>
+          <span id="disp-kt-to">名古屋</span>
+        </div>
+        <div class="route-meta">
+          <span id="disp-kt-time">発車: 7:27</span>
+        </div>
+      </div>
+
+      <div class="card-meta-row">
+        <span class="meta-tag" id="disp-kt-type">特急券</span>
+        <span class="meta-tag" id="disp-kt-passengers">1名</span>
+      </div>
+
+      <div class="memo-display" id="disp-kt-memo"></div>
+
+      <div class="card-actions">
+        <button class="btn btn-reserve" id="btnKintetsuReserve" onclick="openReservationPage('kintetsu')">
+          🔗 近鉄特急の予約ページを開く
+        </button>
+      </div>
+    </section>
+
+    <!-- 共通メモ -->
+    <section class="card card-memo">
+      <div class="card-header">
+        <span class="card-icon">📝</span>
+        <h2 class="card-title">メモ</h2>
+      </div>
+      <div class="memo-display" id="disp-common-memo">（なし）</div>
+      <div class="memo-display" id="disp-notify-memo"></div>
+    </section>
+
+  </main>
+
+  <!-- ========== 設定タブ ========== -->
+  <main class="tab-content" id="tab-settings">
+
+    <!-- 新幹線設定 -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-icon">🚄</span>
+        <h2 class="card-title">新幹線の設定</h2>
+      </div>
+
+      <div class="form-section-label">往路</div>
+      <div class="form-row">
+        <label class="form-label" for="sk-out-from">出発駅</label>
+        <input class="form-input" type="text" id="sk-out-from" placeholder="豊橋" />
+      </div>
+      <div class="form-row">
+        <label class="form-label" for="sk-out-to">到着駅</label>
+        <input class="form-input" type="text" id="sk-out-to" placeholder="名古屋" />
+      </div>
+      <div class="form-row">
+        <label class="form-label" for="sk-out-time">希望時間帯</label>
+        <input class="form-input" type="text" id="sk-out-time" placeholder="例: 7:00〜8:00" />
+      </div>
+
+      <div class="form-section-label">復路</div>
+      <div class="form-row">
+        <label class="form-label" for="sk-ret-from">出発駅</label>
+        <input class="form-input" type="text" id="sk-ret-from" placeholder="名古屋" />
+      </div>
+      <div class="form-row">
+        <label class="form-label" for="sk-ret-to">到着駅</label>
+        <input class="form-input" type="text" id="sk-ret-to" placeholder="豊橋" />
+      </div>
+      <div class="form-row">
+        <label class="form-label" for="sk-ret-time">希望時間帯</label>
+        <input class="form-input" type="text" id="sk-ret-time" placeholder="例: 18:00〜19:00" />
+      </div>
+
+      <div class="form-section-label">共通</div>
+      <div class="form-row">
+        <label class="form-label" for="sk-seat">座席種別</label>
+        <select class="form-input" id="sk-seat">
+          <option value="自由席">自由席</option>
+          <option value="指定席">指定席</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label class="form-label" for="sk-passengers">人数</label>
+        <select class="form-input" id="sk-passengers">
+          <option value="1">1名</option>
+          <option value="2">2名</option>
+          <option value="3">3名</option>
+          <option value="4">4名</option>
+          <option value="5">5名</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label class="form-label" for="sk-memo">メモ</label>
+        <textarea class="form-input form-textarea" id="sk-memo" placeholder="備考など"></textarea>
+      </div>
+    </section>
+
+    <!-- 近鉄特急設定 -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-icon">🚃</span>
+        <h2 class="card-title">近鉄特急の設定</h2>
+      </div>
+
+      <div class="form-row">
+        <label class="form-label" for="kt-from">出発駅</label>
+        <input class="form-input" type="text" id="kt-from" placeholder="桑名" />
+      </div>
+      <div class="form-row">
+        <label class="form-label" for="kt-to">到着駅</label>
+        <input class="form-input" type="text" id="kt-to" placeholder="名古屋" />
+      </div>
+      <div class="form-row">
+        <label class="form-label" for="kt-time">発車時刻</label>
+        <input class="form-input" type="text" id="kt-time" placeholder="7:27" />
+      </div>
+      <div class="form-row">
+        <label class="form-label" for="kt-passengers">人数</label>
+        <select class="form-input" id="kt-passengers">
+          <option value="1">1名</option>
+          <option value="2">2名</option>
+          <option value="3">3名</option>
+          <option value="4">4名</option>
+          <option value="5">5名</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label class="form-label" for="kt-type">種別メモ</label>
+        <input class="form-input" type="text" id="kt-type" placeholder="特急券" />
+      </div>
+      <div class="form-row">
+        <label class="form-label" for="kt-memo">メモ</label>
+        <textarea class="form-input form-textarea" id="kt-memo" placeholder="備考など"></textarea>
+      </div>
+    </section>
+
+    <!-- 共通設定 -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-icon">⚙️</span>
+        <h2 class="card-title">共通設定</h2>
+      </div>
+
+      <div class="form-row">
+        <label class="form-label" for="common-memo">共通メモ</label>
+        <textarea class="form-input form-textarea" id="common-memo" placeholder="両方の予約に関するメモ"></textarea>
+      </div>
+      <div class="form-row">
+        <label class="form-label" for="reserve-memo">予約商品メモ</label>
+        <textarea class="form-input form-textarea" id="reserve-memo" placeholder="予約した商品の控えなど"></textarea>
+      </div>
+      <div class="form-row">
+        <label class="form-label" for="notify-memo">通知メモ</label>
+        <textarea class="form-input form-textarea" id="notify-memo" placeholder="通知に関するメモ"></textarea>
+      </div>
+
+      <!-- 予約URL設定 -->
+      <div class="form-section-label">予約ページURL設定</div>
+      <div class="form-row">
+        <label class="form-label" for="url-shinkansen">新幹線予約URL</label>
+        <input class="form-input" type="url" id="url-shinkansen" placeholder="https://..." />
+      </div>
+      <div class="form-row">
+        <label class="form-label" for="url-kintetsu">近鉄特急予約URL</label>
+        <input class="form-input" type="url" id="url-kintetsu" placeholder="https://..." />
+      </div>
+    </section>
+
+    <!-- 設定ボタン群 -->
+    <div class="settings-buttons">
+      <button class="btn btn-primary btn-full" id="btnSaveSettings">設定を保存する</button>
+      <button class="btn btn-danger btn-full" id="btnResetSettings">入力内容を初期値に戻す</button>
+    </div>
+
+  </main>
+
+  <!-- ========== フッター ========== -->
+  <footer class="app-footer">
+    <p>チケット予約リマインダー</p>
+  </footer>
+
+  <!-- ========== 保存完了トースト ========== -->
+  <div class="toast" id="toast">設定を保存しました</div>
+
+  <script src="app.js"></script>
+</body>
+</html>

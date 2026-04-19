@@ -1,0 +1,513 @@
+/* ========================================
+   チケット予約リマインダー - スタイルシート
+   ======================================== */
+
+/* ---------- リセット・基本設定 ---------- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --color-bg: #f5f5f5;
+  --color-surface: #ffffff;
+  --color-primary: #1a73e8;
+  --color-primary-dark: #1558b0;
+  --color-secondary: #6c757d;
+  --color-danger: #d93025;
+  --color-danger-dark: #a50e0e;
+  --color-success: #188038;
+  --color-success-bg: #e6f4ea;
+  --color-warning-bg: #fce8e6;
+  --color-text: #202124;
+  --color-text-sub: #5f6368;
+  --color-border: #dadce0;
+  --color-reserve-btn: #1a73e8;
+  --radius: 12px;
+  --shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+/* ダークモード対応（最低限崩れない程度） */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #121212;
+    --color-surface: #1e1e1e;
+    --color-text: #e8eaed;
+    --color-text-sub: #9aa0a6;
+    --color-border: #3c4043;
+    --color-success-bg: #1a3a2a;
+    --color-warning-bg: #3a1a1a;
+  }
+}
+
+html {
+  font-size: 17px; /* 大きめ基準サイズ */
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: -apple-system, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN',
+               'Yu Gothic', sans-serif;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  min-height: 100dvh;
+  padding-bottom: env(safe-area-inset-bottom, 16px);
+}
+
+/* ---------- ヘッダー ---------- */
+.app-header {
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  padding: 14px 16px;
+  padding-top: calc(14px + env(safe-area-inset-top, 0px));
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.app-header h1 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--color-text);
+  text-align: center;
+}
+
+/* ---------- ステータスバナー ---------- */
+.status-banner {
+  background-color: var(--color-surface);
+  padding: 20px 16px;
+  text-align: center;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.target-date-label {
+  font-size: 0.85rem;
+  color: var(--color-text-sub);
+  margin-bottom: 4px;
+}
+
+.target-date-value {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--color-text);
+  line-height: 1.2;
+  margin-bottom: 12px;
+}
+
+.purchase-status {
+  display: inline-block;
+  font-size: 1.3rem;
+  font-weight: 700;
+  padding: 6px 24px;
+  border-radius: 50px;
+  margin-bottom: 16px;
+  background-color: var(--color-warning-bg);
+  color: var(--color-danger);
+}
+
+.purchase-status.purchased {
+  background-color: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.action-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ---------- ショートカット連携パネル ---------- */
+.shortcut-panel {
+  display: none; /* 購入済み時だけ visible クラスで表示 */
+  margin-top: 16px;
+  padding: 14px 16px;
+  background-color: #f0f7ff;
+  border: 1.5px solid #aecbfa;
+  border-radius: 12px;
+  text-align: left;
+}
+
+@media (prefers-color-scheme: dark) {
+  .shortcut-panel {
+    background-color: #1a2a3a;
+    border-color: #4a6fa5;
+  }
+}
+
+.shortcut-panel.visible {
+  display: block;
+}
+
+.shortcut-panel-title {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--color-text);
+}
+
+.shortcut-panel-desc {
+  font-size: 0.9rem;
+  color: var(--color-text-sub);
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+.shortcut-panel-hint {
+  font-size: 0.78rem;
+  color: var(--color-text-sub);
+  margin-top: 8px;
+  line-height: 1.4;
+}
+
+.btn-shortcut {
+  display: flex;
+  width: 100%;
+  padding: 13px 16px;
+  background-color: #1a73e8;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: 10px;
+  border: none;
+  text-align: center;
+  justify-content: center;
+  text-decoration: none;
+  min-height: 48px;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.15s;
+}
+
+.btn-shortcut:active {
+  opacity: 0.75;
+}
+
+/* ---------- タブナビゲーション ---------- */
+.tab-nav {
+  display: flex;
+  background-color: var(--color-surface);
+  border-bottom: 2px solid var(--color-border);
+  position: sticky;
+  top: calc(53px + env(safe-area-inset-top, 0px));
+  z-index: 90;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  border: none;
+  background: none;
+  color: var(--color-text-sub);
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+  transition: color 0.2s, border-color 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tab-btn.active {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+}
+
+/* ---------- タブコンテンツ ---------- */
+.tab-content {
+  display: none;
+  padding: 12px;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+/* ---------- カード ---------- */
+.card {
+  background-color: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.card-icon {
+  font-size: 1.4rem;
+}
+
+.card-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  flex: 1;
+}
+
+.card-status-badge {
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 50px;
+  background-color: var(--color-warning-bg);
+  color: var(--color-danger);
+  white-space: nowrap;
+}
+
+.card-status-badge.purchased {
+  background-color: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+/* ---------- ルート表示 ---------- */
+.route-block {
+  background-color: var(--color-bg);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+
+.route-label {
+  font-size: 0.75rem;
+  color: var(--color-text-sub);
+  font-weight: 600;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.route-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.route-arrow {
+  color: var(--color-primary);
+  font-weight: 400;
+}
+
+.route-meta {
+  font-size: 0.85rem;
+  color: var(--color-text-sub);
+  margin-top: 2px;
+}
+
+/* ---------- カードメタ行 ---------- */
+.card-meta-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  margin-bottom: 6px;
+}
+
+.meta-tag {
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text-sub);
+}
+
+/* ---------- メモ表示 ---------- */
+.memo-display {
+  font-size: 0.9rem;
+  color: var(--color-text-sub);
+  margin-top: 8px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.memo-display:empty {
+  display: none;
+}
+
+/* ---------- カードアクションボタン ---------- */
+.card-actions {
+  margin-top: 14px;
+}
+
+/* ---------- ボタン共通 ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 20px;
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  min-height: 48px; /* タップしやすいサイズ */
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.15s, transform 0.1s;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn:active {
+  opacity: 0.75;
+  transform: scale(0.97);
+}
+
+.btn-primary {
+  background-color: var(--color-primary);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background-color: var(--color-primary-dark);
+}
+
+.btn-secondary {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  border: 1.5px solid var(--color-border);
+}
+
+.btn-danger {
+  background-color: var(--color-danger);
+  color: #fff;
+}
+
+.btn-danger:hover {
+  background-color: var(--color-danger-dark);
+}
+
+.btn-reserve {
+  width: 100%;
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  border: 2px solid var(--color-primary);
+  font-size: 1rem;
+}
+
+.btn-reserve:hover {
+  background-color: #e8f0fe;
+}
+
+.btn-full {
+  width: 100%;
+  display: flex;
+}
+
+/* ---------- 設定フォーム ---------- */
+.form-section-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-text-sub);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 14px 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.form-row {
+  margin-bottom: 12px;
+}
+
+.form-label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text-sub);
+  margin-bottom: 4px;
+}
+
+.form-input {
+  width: 100%;
+  padding: 11px 12px;
+  font-size: 1rem;
+  font-family: inherit;
+  border: 1.5px solid var(--color-border);
+  border-radius: 8px;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+}
+
+.form-textarea {
+  min-height: 72px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+/* ---------- 設定ボタン群 ---------- */
+.settings-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+/* ---------- カードメモ ---------- */
+.card-memo .memo-display {
+  font-size: 0.95rem;
+  color: var(--color-text);
+}
+
+/* ---------- フッター ---------- */
+.app-footer {
+  text-align: center;
+  padding: 16px;
+  font-size: 0.75rem;
+  color: var(--color-text-sub);
+}
+
+/* ---------- トースト通知 ---------- */
+.toast {
+  position: fixed;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background-color: #323232;
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 50px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  z-index: 1000;
+  opacity: 0;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+/* ---------- レスポンシブ（大きい画面では中央寄せ） ---------- */
+@media (min-width: 480px) {
+  .status-banner,
+  .tab-nav,
+  .tab-content {
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .app-header h1 {
+    max-width: 480px;
+    margin: 0 auto;
+  }
+}
